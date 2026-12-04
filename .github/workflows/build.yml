@@ -1,0 +1,30 @@
+name: Build PSP EBOOT
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure and Build EBOOT.PBP
+        run: |
+          mkdir -p build
+          cd build
+          psp-cmake -DBUILD_PRX=1 -DENC_PRX=1 ..
+          make -j$(nproc)
+
+      - name: Upload EBOOT.PBP Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeonSnakePSP-EBOOT
+          path: build/EBOOT.PBP
+          
